@@ -206,8 +206,11 @@ export const useAppStore = create<AppState>((set, get) => {
           });
 
           const intervalMs = get().settings.refreshIntervalHours * 60 * 60 * 1000;
+          const missingLanguages = channels.every((c) => c.languageNames.length === 0);
           const isStale =
-            !metadata?.lastUpdated || Date.now() - metadata.lastUpdated > intervalMs;
+            !metadata?.lastUpdated ||
+            Date.now() - metadata.lastUpdated > intervalMs ||
+            missingLanguages;
           if (isStale) {
             // Background refresh without interrupting UI/playback
             void get().refreshPlaylists(false);

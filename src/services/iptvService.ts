@@ -17,6 +17,7 @@ export const FALLBACK_PLAYLIST_URLS = [
   'https://raw.githubusercontent.com/iptv-org/iptv/gh-pages/index.m3u',
 ];
 export const CHANNELS_API_URL = 'https://iptv-org.github.io/api/channels.json';
+export const FEEDS_API_URL = 'https://iptv-org.github.io/api/feeds.json';
 
 interface ApiChannelRecord {
   id: string;
@@ -26,6 +27,14 @@ interface ApiChannelRecord {
   categories?: string[];
   logo?: string;
   is_nsfw?: boolean;
+}
+
+interface ApiFeedRecord {
+  channel: string;
+  id: string;
+  is_main?: boolean;
+  languages?: string[];
+  format?: string;
 }
 
 async function fetchWithTimeout(url: string, timeoutMs = 20000): Promise<Response> {
@@ -65,13 +74,42 @@ async function fetchPrimaryM3UWithFallbacks(): Promise<{ content: string; source
 
 async function tryEnrichWithChannelsApi(channels: Channel[]): Promise<Channel[]> {
   try {
-    const res = await fetchWithTimeout(CHANNELS_API_URL, 15000);
-    const data = (await res.json()) as ApiChannelRecord[];
+    const [channelsRes, feedsRes] = await Promise.all([
+      fetchWithTimeout(CHANNELS_API_URL, 15000),
+      fetchWithTimeout(FEEDS_API_URL, 15000).catch(() => null),
+    ]);
+    const data = (await channelsRes.json()) as ApiChannelRecord[];
     if (!Array.isArray(data)) return channels;
 
     const byId = new Map<string, ApiChannelRecord>();
     for (const item of data) {
       if (item.id) byId.set(item.id, item);
+    }
+
+    const feedsByKey = new Map<string, ApiFeedRecord>();
+    const langsByChannelId = new Map<string, Set<string>>();
+    if (feedsRes) {
+      try {
+        const feedsData = (await feedsRes.json()) as ApiFeedRecord[];
+        if (Array.isArray(feedsData)) {
+          for (const feed of feedsData) {
+            if (!feed.channel) continue;
+            if (feed.id) {
+              feedsByKey.set(`${feed.channel}@${feed.id}`, feed);
+            }
+            if (feed.is_main || !feedsByKey.has(feed.channel)) {
+              feedsByKey.set(feed.channel, feed);
+            }
+            if (Array.isArray(feed.languages) && feed.languages.length > 0) {
+              const set = langsByChannelId.get(feed.channel) ?? new Set<string>();
+              for (const l of feed.languages) set.add(l);
+              langsByChannelId.set(feed.channel, set);
+            }
+          }
+        }
+      } catch {
+        // feeds.json parse failure is non-fatal
+      }
     }
 
     return channels
@@ -82,19 +120,27 @@ async function tryEnrichWithChannelsApi(channels: Channel[]): Promise<Channel[]>
       })
       .map((ch) => {
         if (!ch.tvgId) return ch;
-        const meta = byId.get(ch.tvgId.split('@')[0]) || byId.get(ch.tvgId);
-        if (!meta) return ch;
+        const baseId = ch.tvgId.split('@')[0];
+        const meta = byId.get(baseId) || byId.get(ch.tvgId);
+        const feed = feedsByKey.get(ch.tvgId) || feedsByKey.get(baseId);
+        const feedLangs = feed?.languages?.length
+          ? feed.languages
+          : Array.from(langsByChannelId.get(baseId) ?? []);
+
+        if (!meta && feedLangs.length === 0 && !feed?.format) return ch;
 
         const country =
-          ch.country === 'UNKNOWN' && meta.country
+          ch.country === 'UNKNOWN' && meta?.country
             ? normalizeCountryCode(meta.country)
             : ch.country;
         const countryName = getCountryName(country);
 
         let languages = ch.languages;
         let languageNames = ch.languageNames;
-        if (languages.length === 0 && Array.isArray(meta.languages) && meta.languages.length > 0) {
-          const parsed = parseLanguagesList(meta.languages.join(';'));
+        const rawLangs =
+          meta?.languages && meta.languages.length > 0 ? meta.languages : feedLangs;
+        if (languages.length === 0 && rawLangs.length > 0) {
+          const parsed = parseLanguagesList(rawLangs.join(';'));
           languages = parsed.codes;
           languageNames = parsed.names;
         }
@@ -103,14 +149,15 @@ async function tryEnrichWithChannelsApi(channels: Channel[]): Promise<Channel[]>
         let group = ch.group;
         if (
           (categories.length === 0 || (categories.length === 1 && categories[0] === 'General')) &&
-          Array.isArray(meta.categories) &&
+          Array.isArray(meta?.categories) &&
           meta.categories.length > 0
         ) {
           categories = meta.categories.map((c) => c.charAt(0).toUpperCase() + c.slice(1));
           group = categories[0];
         }
 
-        const logo = ch.logo || meta.logo;
+        const logo = ch.logo || meta?.logo;
+        const quality = ch.quality || feed?.format;
 
         return {
           ...ch,
@@ -121,6 +168,7 @@ async function tryEnrichWithChannelsApi(channels: Channel[]): Promise<Channel[]>
           categories,
           group,
           logo,
+          quality,
         };
       });
   } catch {
