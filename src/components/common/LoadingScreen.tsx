@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Radio } from 'lucide-react';
 
 interface LoadingScreenProps {
   message?: string;
@@ -40,7 +39,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
           aria-hidden="true"
           animate={{ scale: [1, 1.75], opacity: [0.5, 0] }}
           transition={{ duration: 2.8, repeat: Infinity, ease: 'easeOut' }}
-          className="absolute h-20 w-20 rounded-3xl border border-accent-purple/50"
+          className="absolute h-24 w-24 rounded-3xl border border-accent-purple/50"
         />
         <motion.span
           aria-hidden="true"
@@ -51,16 +50,20 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
             ease: 'easeOut',
             delay: 0.7,
           }}
-          className="absolute h-20 w-20 rounded-3xl border border-accent-blue/50"
+          className="absolute h-24 w-24 rounded-3xl border border-accent-blue/50"
         />
 
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.55 }}
-          className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-accent-purple to-accent-blue shadow-glow"
+          className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl bg-black border border-white/15 shadow-glow"
         >
-          <Radio className="h-9 w-9 text-white keep-white" />
+          <img
+            src="/logo.jpg"
+            alt="Tiya TV Logo"
+            className="h-full w-full object-cover"
+          />
         </motion.div>
       </div>
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, Mail, Radio, ShieldAlert } from 'lucide-react';
+import { ExternalLink, Mail, ShieldAlert } from 'lucide-react';
 
 export const AboutPage: React.FC = () => {
   const [channelName, setChannelName] = useState('');
@@ -15,8 +15,8 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="max-w-4xl space-y-8">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-purple to-accent-blue shadow-glow">
-          <Radio className="h-7 w-7 text-white" />
+        <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-black border border-white/10 shadow-glow shrink-0">
+          <img src="/logo.jpg" alt="Tiya TV" className="h-full w-full object-cover" />
         </div>
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
