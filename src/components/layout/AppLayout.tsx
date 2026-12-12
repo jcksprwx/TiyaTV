@@ -1,0 +1,274 @@
+import React, { useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  CalendarClock,
+  Clock,
+  Film,
+  Globe,
+  Grid,
+  Heart,
+  Home,
+  Info,
+  Languages,
+  Menu,
+  Moon,
+  Music,
+  Newspaper,
+  Radio,
+  RefreshCw,
+  Search,
+  Settings,
+  Sun,
+  Trophy,
+  Tv,
+  X,
+} from 'lucide-react';
+import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
+import { Toast } from '@/components/common/Toast';
+import { useAppStore } from '@/state/useAppStore';
+import { formatRelativeTime } from '@/utils/formatters';
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', icon: Home },
+  { to: '/live', label: 'Live TV', icon: Tv },
+  { to: '/countries', label: 'Countries', icon: Globe },
+  { to: '/languages', label: 'Languages', icon: Languages },
+  { to: '/categories', label: 'Categories', icon: Grid },
+  { to: '/sports', label: 'Sports', icon: Trophy },
+  { to: '/news', label: 'News', icon: Newspaper },
+  { to: '/movies', label: 'Movies', icon: Film },
+  { to: '/music', label: 'Music', icon: Music },
+  { to: '/favorites', label: 'Favorites', icon: Heart },
+  { to: '/recent', label: 'Recently Watched', icon: Clock },
+  { to: '/guide', label: 'TV Guide', icon: CalendarClock },
+  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/about', label: 'About', icon: Info },
+];
+
+const MOBILE_BOTTOM_ITEMS = [
+  { to: '/', label: 'Home', icon: Home },
+  { to: '/live', label: 'Live TV', icon: Tv },
+  { to: '/categories', label: 'Explore', icon: Grid },
+  { to: '/favorites', label: 'Favorites', icon: Heart },
+  { to: '/guide', label: 'Guide', icon: CalendarClock },
+];
+
+export const AppLayout: React.FC = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const channelsCount = useAppStore((s) => s.channels.length);
+  const metadata = useAppStore((s) => s.metadata);
+  const isRefreshing = useAppStore((s) => s.isRefreshing);
+  const refreshPlaylists = useAppStore((s) => s.refreshPlaylists);
+  const currentChannelId = useAppStore((s) => s.currentChannelId);
+  const channelMap = useAppStore((s) => s.channelMap);
+  const theme = useAppStore((s) => s.settings.theme);
+  const toggleColorMode = useAppStore((s) => s.toggleColorMode);
+
+  const isLight = theme === 'light';
+  const activeChannel = currentChannelId ? channelMap.get(currentChannelId) : null;
+
+  return (
+    <div className="min-h-screen bg-surface-base flex flex-col lg:flex-row transition-colors duration-200">
+      {/* Desktop Persistent Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-white/10 bg-surface-elevated z-30 transition-colors duration-200">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent-purple to-accent-blue shadow-glow">
+              <Radio className="h-5 w-5 text-white keep-white" />
+            </div>
+            <div>
+              <span className="text-lg font-extrabold tracking-tight text-white">Tiya TV</span>
+              <p className="text-[11px] text-zinc-400">Live IPTV Platform</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleColorMode}
+            title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+            aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+            className="rounded-xl border border-white/10 bg-surface-card p-2 text-zinc-300 hover:bg-surface-hover hover:text-white transition-colors"
+          >
+            {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </button>
+        </div>
+
+        <div className="px-3 pt-3">
+          <button
+            type="button"
+            onClick={() => navigate('/live')}
+            className="w-full flex items-center gap-2.5 rounded-xl border border-white/10 bg-surface-card px-3.5 py-2 text-xs font-medium text-zinc-400 hover:border-accent-purple/40 hover:text-zinc-100 transition-colors"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>Quick Search Channels...</span>
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+                    isActive
+                      ? 'bg-gradient-to-r from-accent-purple/25 to-accent-blue/15 text-white border border-accent-purple/40 shadow-glow'
+                      : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-white/10 p-4 text-xs text-zinc-400 space-y-2">
+          <div className="flex items-center justify-between">
+            <span>Channels</span>
+            <span className="font-semibold text-zinc-200">{channelsCount.toLocaleString()}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span>Updated</span>
+            <span>{metadata?.lastUpdated ? formatRelativeTime(metadata.lastUpdated) : '—'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refreshPlaylists(false)}
+            disabled={isRefreshing}
+            className="w-full mt-1 inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-surface-card px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-surface-hover disabled:opacity-50 transition-colors"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            {isRefreshing ? 'Refreshing...' : 'Refresh Playlists'}
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile / Tablet Top Header */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-surface-elevated/95 backdrop-blur-md px-4 py-3 lg:hidden">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-accent-purple to-accent-blue">
+            <Radio className="h-4 w-4 text-white keep-white" />
+          </div>
+          <span className="text-base font-extrabold text-white">Tiya TV</span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {activeChannel && (
+            <button
+              type="button"
+              onClick={() => navigate('/live')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent-purple/20 border border-accent-purple/40 px-2.5 py-1 text-xs font-medium text-white max-w-[130px]"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="truncate">{activeChannel.name}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={toggleColorMode}
+            aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+            className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"
+          >
+            {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Drawer Menu */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden bg-black/70 backdrop-blur-sm">
+          <div className="absolute right-0 top-0 bottom-0 w-72 bg-surface-elevated border-l border-white/10 p-4 overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+              <span className="font-bold text-white">Navigation</span>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg p-1.5 text-zinc-400 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                        isActive
+                          ? 'bg-accent-purple/20 text-white border border-accent-purple/40'
+                          : 'text-zinc-300 hover:bg-white/5'
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Area with smooth page transitions */}
+      <main className="flex-1 lg:pl-64 pb-20 lg:pb-8 min-w-0">
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8 py-5 sm:py-6"
+        >
+          <Outlet />
+        </motion.div>
+      </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-white/10 bg-surface-elevated/95 backdrop-blur-md py-2 lg:hidden">
+        {MOBILE_BOTTOM_ITEMS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-medium ${
+                  isActive ? 'text-accent-purple' : 'text-zinc-400'
+                }`
+              }
+            >
+              <Icon className="h-5 w-5" />
+              <span>{item.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <ScrollToTopButton />
+      <Toast />
+    </div>
+  );
+};
