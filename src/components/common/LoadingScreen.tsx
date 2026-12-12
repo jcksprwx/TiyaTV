@@ -27,7 +27,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
           opacity: [0.35, 0.55, 0.35],
         }}
         transition={{
-          duration: 3.6,
+          duration: 5.5,
           repeat: Infinity,
           ease: 'easeInOut',
         }}
@@ -39,17 +39,17 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
         <motion.span
           aria-hidden="true"
           animate={{ scale: [1, 1.75], opacity: [0.5, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeOut' }}
           className="absolute h-20 w-20 rounded-3xl border border-accent-purple/50"
         />
         <motion.span
           aria-hidden="true"
           animate={{ scale: [1, 1.45], opacity: [0.6, 0] }}
           transition={{
-            duration: 1.8,
+            duration: 2.8,
             repeat: Infinity,
             ease: 'easeOut',
-            delay: 0.45,
+            delay: 0.7,
           }}
           className="absolute h-20 w-20 rounded-3xl border border-accent-blue/50"
         />
@@ -57,7 +57,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.35 }}
+          transition={{ duration: 0.55 }}
           className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-accent-purple to-accent-blue shadow-glow"
         >
           <Radio className="h-9 w-9 text-white keep-white" />
@@ -68,7 +68,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.1 }}
+        transition={{ duration: 0.6, delay: 0.15 }}
         className="relative mt-7 space-y-2"
       >
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
@@ -79,12 +79,12 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
 
       {/* Equalizer Signal Bars */}
       <div className="relative mt-6 flex items-end gap-1.5 h-5" aria-hidden="true">
-        {[0, 0.15, 0.3, 0.45, 0.2].map((delay, idx) => (
+        {[0, 0.25, 0.5, 0.75, 0.35].map((delay, idx) => (
           <motion.span
             key={idx}
             animate={{ height: ['25%', '100%', '35%', '85%', '25%'] }}
             transition={{
-              duration: 1.2,
+              duration: 1.9,
               repeat: Infinity,
               ease: 'easeInOut',
               delay,
@@ -98,7 +98,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
       <div className="relative mt-6 h-1 w-48 overflow-hidden rounded-full bg-white/10">
         <motion.div
           animate={{ x: ['-100%', '100%'] }}
-          transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
           className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-accent-purple to-accent-blue"
         />
       </div>
