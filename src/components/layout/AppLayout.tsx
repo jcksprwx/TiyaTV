@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarClock,
   Clock,
@@ -111,9 +111,20 @@ export const AppLayout: React.FC = () => {
               onClick={toggleColorMode}
               title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
               aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-              className="rounded-xl border border-white/10 bg-surface-card p-2 text-zinc-300 hover:bg-surface-hover hover:text-white transition-colors"
+              className="rounded-xl border border-white/10 bg-surface-card p-2 text-zinc-300 hover:bg-surface-hover hover:text-white transition-colors overflow-hidden"
             >
-              {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={isLight ? 'moon' : 'sun'}
+                  initial={{ rotate: -60, scale: 0.6, opacity: 0 }}
+                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                  exit={{ rotate: 60, scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  className="block"
+                >
+                  {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                </motion.span>
+              </AnimatePresence>
             </button>
 
             {paletteOpen && (
@@ -244,9 +255,20 @@ export const AppLayout: React.FC = () => {
             type="button"
             onClick={toggleColorMode}
             aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"
+            className="rounded-lg p-2 text-zinc-300 hover:bg-white/10 overflow-hidden"
           >
-            {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={isLight ? 'moon-m' : 'sun-m'}
+                initial={{ rotate: -60, scale: 0.6, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                exit={{ rotate: 60, scale: 0.6, opacity: 0 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="block"
+              >
+                {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              </motion.span>
+            </AnimatePresence>
           </button>
           <button
             type="button"

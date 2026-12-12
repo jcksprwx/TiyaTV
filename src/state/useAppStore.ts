@@ -52,18 +52,50 @@ export const DEFAULT_FILTERS: ChannelFilters = {
   customListId: 'ALL',
 };
 
-function applyThemeClass(theme: ThemeOption) {
+let themeTransitionTimer: number | null = null;
+
+function applyThemeClass(theme: ThemeOption, animate = false) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.classList.remove('theme-charcoal', 'theme-midnight', 'theme-oled', 'theme-light', 'dark', 'light');
-  if (theme === 'light') {
-    root.classList.add('light', 'theme-light');
-  } else {
-    root.classList.add('dark');
-    if (theme !== 'charcoal') {
-      root.classList.add(`theme-${theme}`);
+
+  const apply = () => {
+    if (animate) {
+      root.classList.add('theme-transitioning');
+      if (themeTransitionTimer) window.clearTimeout(themeTransitionTimer);
+      themeTransitionTimer = window.setTimeout(() => {
+        root.classList.remove('theme-transitioning');
+      }, 460);
+    }
+    root.classList.remove('theme-charcoal', 'theme-midnight', 'theme-oled', 'theme-light', 'dark', 'light');
+    if (theme === 'light') {
+      root.classList.add('light', 'theme-light');
+    } else {
+      root.classList.add('dark');
+      if (theme !== 'charcoal') {
+        root.classList.add(`theme-${theme}`);
+      }
+    }
+  };
+
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const docWithVT = document as Document & {
+    startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+  };
+
+  if (animate && !prefersReduced && typeof docWithVT.startViewTransition === 'function') {
+    try {
+      docWithVT.startViewTransition(apply);
+      return;
+    } catch {
+      // Fallback to CSS transition
     }
   }
+
+  apply();
 }
 
 function applyAccentClass(accent: AccentThemeOption) {
@@ -418,7 +450,7 @@ export const useAppStore = create<AppState>((set, get) => {
       const next = { ...get().settings, ...partial };
       saveSettings(next);
       if (partial.theme) {
-        applyThemeClass(partial.theme);
+        applyThemeClass(partial.theme, true);
       }
       if (partial.accentColor) {
         applyAccentClass(partial.accentColor);
