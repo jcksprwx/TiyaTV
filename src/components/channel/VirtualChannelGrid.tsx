@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { ChannelCard } from '@/components/channel/ChannelCard';
 import { Channel, ViewMode } from '@/types';
@@ -37,6 +37,27 @@ export const VirtualChannelGrid: React.FC<VirtualChannelGridProps> = ({
   const [columns, setColumns] = useState(() =>
     typeof window !== 'undefined' ? getColumnCount(window.innerWidth, viewMode) : 4
   );
+  const [scrollMargin, setScrollMargin] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateMargin = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setScrollMargin(Math.round(top));
+    };
+    updateMargin();
+    window.addEventListener('resize', updateMargin);
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateMargin);
+      ro.observe(document.body);
+    }
+    return () => {
+      window.removeEventListener('resize', updateMargin);
+      ro?.disconnect();
+    };
+  }, [channels.length, viewMode]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -62,7 +83,8 @@ export const VirtualChannelGrid: React.FC<VirtualChannelGridProps> = ({
   const virtualizer = useWindowVirtualizer({
     count: rowCount,
     estimateSize: () => estimateSize,
-    overscan: 4,
+    overscan: 6,
+    scrollMargin,
   });
 
   return (
@@ -88,7 +110,7 @@ export const VirtualChannelGrid: React.FC<VirtualChannelGridProps> = ({
                 top: 0,
                 left: 0,
                 width: '100%',
-                transform: `translateY(${virtualRow.start}px)`,
+                transform: `translateY(${virtualRow.start - virtualizer.options.scrollMargin}px)`,
               }}
               className="pb-3.5"
             >
