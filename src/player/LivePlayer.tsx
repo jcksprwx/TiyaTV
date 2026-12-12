@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Hls, { Events, ErrorData } from 'hls.js';
 import {
   AlertTriangle,
+  ArrowUp,
   Heart,
   Info,
   Loader2,
@@ -17,6 +18,7 @@ import {
   SlidersHorizontal,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { classifyHlsError, classifyNativeVideoError } from '@/player/playerErrorClassifier';
@@ -63,6 +65,7 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
   hasNext = false,
   hasPrev = false,
 }) => {
+  const anchorRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
@@ -80,6 +83,8 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [isBuffering, setIsBuffering] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isOutOfView, setIsOutOfView] = useState(false);
+  const [miniDismissed, setMiniDismissed] = useState(false);
   const [isPip, setIsPip] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [showQualityMenu, setShowQualityMenu] = useState(false);
@@ -117,13 +122,41 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
     video.muted = settings.muted;
   }, [settings.volume, settings.muted]);
 
-  // Fullscreen listener
+  // Fullscreen & orientation unlock listener
   useEffect(() => {
     const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const fs = Boolean(document.fullscreenElement);
+      setIsFullscreen(fs);
+      if (!fs) {
+        try {
+          screen.orientation?.unlock?.();
+        } catch {
+          // ignore on unsupported browsers
+        }
+      }
     };
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  // Float mini-player to bottom-right when inline player scrolls out of view
+  useEffect(() => {
+    const anchor = anchorRef.current;
+    if (!anchor || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const out = !entry.isIntersecting;
+        setIsOutOfView(out);
+        if (!out) {
+          setMiniDismissed(false);
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(anchor);
+    return () => observer.disconnect();
   }, []);
 
   // Load stream when channel or retrySeed changes
@@ -305,12 +338,41 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
 
   const handleFullscreenToggle = useCallback(async () => {
     const el = containerRef.current;
+    const video = videoRef.current as
+      | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+      | null;
     if (!el) return;
+
+    const isMobile =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 1024 ||
+        (typeof window.matchMedia === 'function' &&
+          window.matchMedia('(pointer: coarse)').matches));
+
     try {
       if (!document.fullscreenElement) {
-        await el.requestFullscreen();
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+          if (isMobile) {
+            try {
+              const orientation = screen.orientation as ScreenOrientation & {
+                lock?: (mode: string) => Promise<void>;
+              };
+              await orientation?.lock?.('landscape');
+            } catch {
+              // Orientation lock may be unsupported on some browsers/devices
+            }
+          }
+        } else if (video?.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        }
       } else {
         await document.exitFullscreen();
+        try {
+          screen.orientation?.unlock?.();
+        } catch {
+          // ignore
+        }
       }
     } catch {
       // ignore fullscreen denial
@@ -373,16 +435,26 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
           ? { label: 'LIVE', dot: 'bg-emerald-400 animate-pulse' }
           : { label: 'Paused', dot: 'bg-zinc-400' };
 
+  const isFloating = isOutOfView && !isFullscreen && !miniDismissed;
+
+  const aspectClass =
+    settings.theaterMode && !isFullscreen
+      ? 'aspect-[21/9] max-h-[75vh]'
+      : 'aspect-video';
+
   return (
-    <div
-      ref={containerRef}
-      onMouseMove={resetHideTimer}
-      onTouchStart={resetHideTimer}
-      onDoubleClick={handleFullscreenToggle}
-      className={`player-surface group relative w-full overflow-hidden rounded-2xl bg-black border border-white/10 shadow-card select-none ${
-        settings.theaterMode && !isFullscreen ? 'aspect-[21/9] max-h-[75vh]' : 'aspect-video'
-      }`}
-    >
+    <div ref={anchorRef} className={`relative w-full ${aspectClass}`}>
+      <div
+        ref={containerRef}
+        onMouseMove={resetHideTimer}
+        onTouchStart={resetHideTimer}
+        onDoubleClick={handleFullscreenToggle}
+        className={`player-surface group overflow-hidden bg-black select-none transition-shadow ${
+          isFloating
+            ? 'fixed bottom-20 right-3 w-64 sm:w-80 lg:bottom-6 lg:right-6 lg:w-96 z-40 aspect-video rounded-2xl border border-accent-purple/50 shadow-2xl'
+            : `relative w-full h-full rounded-2xl border border-white/10 shadow-card`
+        }`}
+      >
       <video
         ref={videoRef}
         playsInline
@@ -418,12 +490,12 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
 
       {/* Top Overlay: Channel Info & Status */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent p-4 transition-opacity duration-300 ${
-          showControls || errorInfo ? 'opacity-100' : 'opacity-0'
-        }`}
+        className={`pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/85 via-black/40 to-transparent transition-opacity duration-300 ${
+          isFloating ? 'p-2.5' : 'p-4 gap-4'
+        } ${showControls || errorInfo || isFloating ? 'opacity-100' : 'opacity-0'}`}
       >
-        <div className="pointer-events-auto flex items-center gap-3 min-w-0">
-          {channel.logo && (
+        <div className="pointer-events-auto flex items-center gap-2.5 min-w-0">
+          {!isFloating && channel.logo && (
             <img
               src={channel.logo}
               alt={channel.name}
@@ -434,43 +506,74 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
             />
           )}
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="truncate text-base sm:text-lg font-semibold text-white">
+            <div className="flex items-center gap-1.5">
+              <h2
+                className={`truncate font-semibold text-white ${
+                  isFloating ? 'text-xs' : 'text-base sm:text-lg'
+                }`}
+              >
                 {channel.name}
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-0.5 text-xs font-medium text-zinc-200 border border-white/10 shrink-0">
-                <span className={`h-2 w-2 rounded-full ${statusBadge.dot}`} />
+              <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-zinc-200 border border-white/10 shrink-0">
+                <span className={`h-1.5 w-1.5 rounded-full ${statusBadge.dot}`} />
                 {statusBadge.label}
               </span>
             </div>
-            <p className="truncate text-xs text-zinc-300 mt-0.5">
-              {getCountryFlag(channel.country)} {channel.countryName} • {channel.group}
-              {channel.quality ? ` • ${channel.quality}` : ''}
-            </p>
+            {!isFloating && (
+              <p className="truncate text-xs text-zinc-300 mt-0.5">
+                {getCountryFlag(channel.country)} {channel.countryName} • {channel.group}
+                {channel.quality ? ` • ${channel.quality}` : ''}
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => toggleFavorite(channel.id)}
-            title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-            className={`rounded-lg p-2 transition-colors ${
-              isFavorite
-                ? 'bg-rose-500/20 text-rose-400 hover:bg-rose-500/30'
-                : 'bg-black/50 text-zinc-300 hover:bg-white/15 hover:text-white'
-            }`}
-          >
-            <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setDetailChannelId(channel.id)}
-            title="Channel details"
-            className="rounded-lg bg-black/50 p-2 text-zinc-300 hover:bg-white/15 hover:text-white transition-colors"
-          >
-            <Info className="h-4 w-4" />
-          </button>
+        <div className="pointer-events-auto flex items-center gap-1 shrink-0">
+          {isFloating ? (
+            <>
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                title="Back to main player"
+                aria-label="Back to main player"
+                className="rounded-lg bg-black/60 p-1.5 text-zinc-200 hover:bg-white/20 hover:text-white transition-colors"
+              >
+                <ArrowUp className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMiniDismissed(true)}
+                title="Close mini-player"
+                aria-label="Close mini-player"
+                className="rounded-lg bg-black/60 p-1.5 text-zinc-200 hover:bg-rose-500/40 hover:text-white transition-colors"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => toggleFavorite(channel.id)}
+                title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                className={`rounded-lg p-2 transition-colors ${
+                  isFavorite
+                    ? 'bg-rose-500/20 text-rose-400 hover:bg-rose-500/30'
+                    : 'bg-black/50 text-zinc-300 hover:bg-white/15 hover:text-white'
+                }`}
+              >
+                <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setDetailChannelId(channel.id)}
+                title="Channel details"
+                className="rounded-lg bg-black/50 p-2 text-zinc-300 hover:bg-white/15 hover:text-white transition-colors"
+              >
+                <Info className="h-4 w-4" />
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -672,6 +775,7 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
             </button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
