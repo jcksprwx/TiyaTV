@@ -1,8 +1,8 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ChannelDetailPanel } from '@/components/channel/ChannelDetailPanel';
-import { SkeletonGrid } from '@/components/common/States';
+import { LoadingScreen } from '@/components/common/LoadingScreen';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { HomePage } from '@/pages/HomePage';
 import { useAppStore } from '@/state/useAppStore';
@@ -34,6 +34,8 @@ const AppRoutes: React.FC = () => {
   const navigate = useNavigate();
   const initialize = useAppStore((s) => s.initialize);
   const selectChannel = useAppStore((s) => s.selectChannel);
+  const isLoading = useAppStore((s) => s.isLoading);
+  const channelsLength = useAppStore((s) => s.channels.length);
 
   useEffect(() => {
     void initialize();
@@ -46,7 +48,21 @@ const AppRoutes: React.FC = () => {
 
   return (
     <>
-      <Suspense fallback={<SkeletonGrid count={12} />}>
+      <AnimatePresence>
+        {isLoading && channelsLength === 0 && (
+          <motion.div
+            key="startup-loader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
+            className="fixed inset-0 z-50"
+          >
+            <LoadingScreen fullScreen />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <Suspense fallback={<LoadingScreen fullScreen={false} submessage="Loading view..." />}>
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/" element={<HomePage />} />
