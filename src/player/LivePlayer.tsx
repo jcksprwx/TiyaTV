@@ -85,6 +85,8 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isOutOfView, setIsOutOfView] = useState(false);
   const [miniDismissed, setMiniDismissed] = useState(false);
+  const [swipeOffsetX, setSwipeOffsetX] = useState(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [isPip, setIsPip] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [showQualityMenu, setShowQualityMenu] = useState(false);
@@ -150,6 +152,7 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
         setIsOutOfView(out);
         if (!out) {
           setMiniDismissed(false);
+          setSwipeOffsetX(0);
         }
       },
       { threshold: 0.15 }
@@ -437,22 +440,67 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({
 
   const isFloating = isOutOfView && !isFullscreen && !miniDismissed;
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    resetHideTimer();
+    if (!isFloating || e.touches.length !== 1) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isFloating || !touchStartRef.current || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - touchStartRef.current.x;
+    const dy = e.touches[0].clientY - touchStartRef.current.y;
+    // Track horizontal left swipe
+    if (dx < -8 && Math.abs(dx) > Math.abs(dy)) {
+      setSwipeOffsetX(Math.max(-240, dx));
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (!isFloating || !touchStartRef.current) {
+      touchStartRef.current = null;
+      return;
+    }
+    if (swipeOffsetX <= -65) {
+      setMiniDismissed(true);
+    }
+    setSwipeOffsetX(0);
+    touchStartRef.current = null;
+  };
+
   const aspectClass =
     settings.theaterMode && !isFullscreen
       ? 'aspect-[21/9] max-h-[75vh]'
       : 'aspect-video';
+
+  const floatingStyle =
+    isFloating && swipeOffsetX !== 0
+      ? {
+          transform: `translateX(${swipeOffsetX}px)`,
+          opacity: Math.max(0.25, 1 + swipeOffsetX / 200),
+        }
+      : undefined;
 
   return (
     <div ref={anchorRef} className={`relative w-full ${aspectClass}`}>
       <div
         ref={containerRef}
         onMouseMove={resetHideTimer}
-        onTouchStart={resetHideTimer}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
         onDoubleClick={handleFullscreenToggle}
-        className={`player-surface group overflow-hidden bg-black select-none transition-shadow ${
+        style={floatingStyle}
+        className={`player-surface group overflow-hidden bg-black select-none ${
           isFloating
-            ? 'fixed bottom-20 right-3 w-64 sm:w-80 lg:bottom-6 lg:right-6 lg:w-96 z-40 aspect-video rounded-2xl border border-accent-purple/50 shadow-2xl'
-            : `relative w-full h-full rounded-2xl border border-white/10 shadow-card`
+            ? `fixed bottom-20 right-3 w-64 sm:w-80 lg:bottom-6 lg:right-6 lg:w-96 z-40 aspect-video rounded-2xl border border-accent-purple/50 shadow-2xl ${
+                swipeOffsetX === 0 ? 'transition-all duration-200' : ''
+              }`
+            : `relative w-full h-full rounded-2xl border border-white/10 shadow-card transition-shadow`
         }`}
       >
       <video
