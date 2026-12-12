@@ -15,8 +15,8 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="max-w-4xl space-y-8">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-black border border-white/10 shadow-glow shrink-0">
-          <img src="/logo.jpg" alt="Tiya TV" className="h-full w-full object-cover" />
+        <div className="flex h-16 w-16 items-center justify-center shrink-0">
+          <img src="/logo.png" alt="Tiya TV" className="h-full w-full object-contain drop-shadow" />
         </div>
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">

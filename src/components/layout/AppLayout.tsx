@@ -85,8 +85,8 @@ export const AppLayout: React.FC = () => {
             to="/"
             className="flex items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-purple group"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden bg-black shadow-glow border border-white/10 transition-transform group-hover:scale-105">
-              <img src="/logo.jpg" alt="Tiya TV" className="h-full w-full object-cover" />
+            <div className="flex h-11 w-11 items-center justify-center transition-transform group-hover:scale-105">
+              <img src="/logo.png" alt="Tiya TV" className="h-full w-full object-contain drop-shadow" />
             </div>
             <div>
               <span className="text-lg font-extrabold tracking-tight text-white group-hover:text-accent-purple transition-colors">
@@ -210,8 +210,8 @@ export const AppLayout: React.FC = () => {
       {/* Mobile / Tablet Top Header */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-surface-elevated/95 backdrop-blur-md px-4 py-3 lg:hidden">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden bg-black border border-white/10">
-            <img src="/logo.jpg" alt="Tiya TV" className="h-full w-full object-cover" />
+          <div className="flex h-9 w-9 items-center justify-center">
+            <img src="/logo.png" alt="Tiya TV" className="h-full w-full object-contain" />
           </div>
           <span className="text-base font-extrabold text-white">Tiya TV</span>
         </Link>

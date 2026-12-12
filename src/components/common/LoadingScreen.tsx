@@ -57,12 +57,12 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.55 }}
-          className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl bg-black border border-white/15 shadow-glow"
+          className="relative flex h-28 w-28 items-center justify-center"
         >
           <img
-            src="/logo.jpg"
+            src="/logo.png"
             alt="Tiya TV Logo"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain drop-shadow-xl"
           />
         </motion.div>
       </div>
