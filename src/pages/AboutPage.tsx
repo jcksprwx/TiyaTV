@@ -25,6 +25,9 @@ export const AboutPage: React.FC = () => {
           <p className="text-sm text-zinc-400">
             Static client-side IPTV web player powered by open community playlists
           </p>
+          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-accent-purple/30 bg-accent-purple/10 px-3 py-0.5 text-xs font-semibold text-accent-purple">
+            Website designed by Rituraj
+          </p>
         </div>
       </div>
 
