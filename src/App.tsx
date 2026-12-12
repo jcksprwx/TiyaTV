@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ChannelDetailPanel } from '@/components/channel/ChannelDetailPanel';
@@ -36,10 +36,15 @@ const AppRoutes: React.FC = () => {
   const selectChannel = useAppStore((s) => s.selectChannel);
   const isLoading = useAppStore((s) => s.isLoading);
   const channelsLength = useAppStore((s) => s.channels.length);
+  const [minSplashDone, setMinSplashDone] = useState(false);
 
   useEffect(() => {
     void initialize();
+    const timer = window.setTimeout(() => setMinSplashDone(true), 2200);
+    return () => window.clearTimeout(timer);
   }, [initialize]);
+
+  const showStartupLoader = !minSplashDone || (isLoading && channelsLength === 0);
 
   const handleWatchChannel = (ch: Channel) => {
     selectChannel(ch.id);
@@ -49,12 +54,12 @@ const AppRoutes: React.FC = () => {
   return (
     <>
       <AnimatePresence>
-        {isLoading && channelsLength === 0 && (
+        {showStartupLoader && (
           <motion.div
             key="startup-loader"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: 'easeOut' }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
             className="fixed inset-0 z-50"
           >
             <LoadingScreen fullScreen />
