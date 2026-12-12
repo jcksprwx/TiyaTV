@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  Check,
   Download,
   FileUp,
   Link2,
@@ -11,6 +12,7 @@ import { extractFacets } from '@/hooks/useFilteredChannels';
 import { useAppStore } from '@/state/useAppStore';
 import { ThemeOption, ViewMode } from '@/types';
 import { formatDateTime } from '@/utils/formatters';
+import { ACCENT_THEMES } from '@/utils/themes';
 
 export const SettingsPage: React.FC = () => {
   const settings = useAppStore((s) => s.settings);
@@ -230,6 +232,40 @@ export const SettingsPage: React.FC = () => {
               <option value={24}>Every 24 hours</option>
               <option value={72}>Every 3 days</option>
             </select>
+          </div>
+        </div>
+
+        <div className="pt-2">
+          <label className="block text-xs font-medium text-zinc-400 mb-2">
+            Accent Colour Theme
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {ACCENT_THEMES.map((t) => {
+              const active = settings.accentColor === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => updateSettings({ accentColor: t.id })}
+                  className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs sm:text-sm font-medium transition-all ${
+                    active
+                      ? 'border-accent-purple bg-accent-purple/15 text-white'
+                      : 'border-white/10 bg-surface-card text-zinc-300 hover:bg-surface-hover'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="h-4 w-4 rounded-full shrink-0 border border-white/20"
+                      style={{
+                        background: `linear-gradient(135deg, ${t.primaryHex}, ${t.secondaryHex})`,
+                      }}
+                    />
+                    <span className="truncate">{t.name}</span>
+                  </span>
+                  {active && <Check className="h-4 w-4 text-accent-purple shrink-0" />}
+                </button>
+              );
+            })}
           </div>
         </div>
 

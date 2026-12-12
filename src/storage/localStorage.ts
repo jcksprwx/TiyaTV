@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   autoplayNext: true,
   autoplayOnSelect: true,
   theme: 'charcoal',
+  accentColor: 'violet',
   defaultLayout: 'grid',
   refreshIntervalHours: 12,
   theaterMode: false,

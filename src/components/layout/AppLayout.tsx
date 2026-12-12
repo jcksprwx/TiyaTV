@@ -15,6 +15,7 @@ import {
   Moon,
   Music,
   Newspaper,
+  Palette,
   Radio,
   RefreshCw,
   Search,
@@ -28,6 +29,7 @@ import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { Toast } from '@/components/common/Toast';
 import { useAppStore } from '@/state/useAppStore';
 import { formatRelativeTime } from '@/utils/formatters';
+import { ACCENT_THEMES } from '@/utils/themes';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home },
@@ -56,6 +58,7 @@ const MOBILE_BOTTOM_ITEMS = [
 
 export const AppLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -66,6 +69,9 @@ export const AppLayout: React.FC = () => {
   const currentChannelId = useAppStore((s) => s.currentChannelId);
   const channelMap = useAppStore((s) => s.channelMap);
   const theme = useAppStore((s) => s.settings.theme);
+  const accentColor = useAppStore((s) => s.settings.accentColor);
+  const updateSettings = useAppStore((s) => s.updateSettings);
+  const showToast = useAppStore((s) => s.showToast);
   const toggleColorMode = useAppStore((s) => s.toggleColorMode);
 
   const isLight = theme === 'light';
@@ -91,15 +97,60 @@ export const AppLayout: React.FC = () => {
             </div>
           </Link>
 
-          <button
-            type="button"
-            onClick={toggleColorMode}
-            title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            className="rounded-xl border border-white/10 bg-surface-card p-2 text-zinc-300 hover:bg-surface-hover hover:text-white transition-colors"
-          >
-            {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-          </button>
+          <div className="relative flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen((v) => !v)}
+              title="Change colour theme"
+              aria-label="Change colour theme"
+              className="rounded-xl border border-white/10 bg-surface-card p-2 text-zinc-300 hover:bg-surface-hover hover:text-white transition-colors"
+            >
+              <Palette className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleColorMode}
+              title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              className="rounded-xl border border-white/10 bg-surface-card p-2 text-zinc-300 hover:bg-surface-hover hover:text-white transition-colors"
+            >
+              {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
+
+            {paletteOpen && (
+              <div className="absolute left-0 top-full mt-2 w-48 rounded-2xl border border-white/10 bg-surface-elevated p-2 shadow-2xl z-50">
+                <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  Colour Theme
+                </p>
+                <div className="mt-1 space-y-1">
+                  {ACCENT_THEMES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        updateSettings({ accentColor: t.id });
+                        showToast(`Theme: ${t.name}`, 'info');
+                        setPaletteOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        accentColor === t.id
+                          ? 'bg-accent-purple/20 text-white'
+                          : 'text-zinc-300 hover:bg-white/5'
+                      }`}
+                    >
+                      <span
+                        className="h-3.5 w-3.5 rounded-full shrink-0"
+                        style={{
+                          background: `linear-gradient(135deg, ${t.primaryHex}, ${t.secondaryHex})`,
+                        }}
+                      />
+                      <span className="truncate">{t.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="px-3 pt-3">
@@ -177,6 +228,19 @@ export const AppLayout: React.FC = () => {
               <span className="truncate">{activeChannel.name}</span>
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              const idx = ACCENT_THEMES.findIndex((t) => t.id === accentColor);
+              const next = ACCENT_THEMES[(idx + 1) % ACCENT_THEMES.length];
+              updateSettings({ accentColor: next.id });
+              showToast(`Theme: ${next.name}`, 'info');
+            }}
+            aria-label="Cycle colour theme"
+            className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"
+          >
+            <Palette className="h-4 w-4" />
+          </button>
           <button
             type="button"
             onClick={toggleColorMode}

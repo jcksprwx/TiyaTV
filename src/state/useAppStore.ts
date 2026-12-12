@@ -28,6 +28,7 @@ import {
   saveSettings,
 } from '@/storage/localStorage';
 import {
+  AccentThemeOption,
   Channel,
   ChannelFilters,
   CustomChannelList,
@@ -62,6 +63,22 @@ function applyThemeClass(theme: ThemeOption) {
     if (theme !== 'charcoal') {
       root.classList.add(`theme-${theme}`);
     }
+  }
+}
+
+function applyAccentClass(accent: AccentThemeOption) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.classList.remove(
+    'accent-violet',
+    'accent-crimson',
+    'accent-ocean',
+    'accent-emerald',
+    'accent-amber',
+    'accent-indigo'
+  );
+  if (accent && accent !== 'violet') {
+    root.classList.add(`accent-${accent}`);
   }
 }
 
@@ -127,6 +144,7 @@ interface AppState {
 export const useAppStore = create<AppState>((set, get) => {
   const initialSettings = loadSettings();
   applyThemeClass(initialSettings.theme);
+  applyAccentClass(initialSettings.accentColor);
   const initialFavorites = loadFavorites();
 
   return {
@@ -399,6 +417,9 @@ export const useAppStore = create<AppState>((set, get) => {
       if (partial.theme) {
         applyThemeClass(partial.theme);
       }
+      if (partial.accentColor) {
+        applyAccentClass(partial.accentColor);
+      }
       set({ settings: next });
     },
 
@@ -417,6 +438,7 @@ export const useAppStore = create<AppState>((set, get) => {
     importSettingsJson: (json: string) => {
       const { settings, favorites, customLists } = importAllPreferences(json);
       applyThemeClass(settings.theme);
+      applyAccentClass(settings.accentColor);
       set({
         settings,
         favorites,

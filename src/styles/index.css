@@ -9,6 +9,33 @@
   --bg-hover: 34 34 48;
   --text-primary: 244 244 245;
   --text-secondary: 161 161 170;
+  --accent-primary: 139 92 246;
+  --accent-secondary: 59 130 246;
+}
+
+.accent-crimson {
+  --accent-primary: 239 68 68;
+  --accent-secondary: 244 63 94;
+}
+
+.accent-ocean {
+  --accent-primary: 6 182 212;
+  --accent-secondary: 59 130 246;
+}
+
+.accent-emerald {
+  --accent-primary: 16 185 129;
+  --accent-secondary: 20 184 166;
+}
+
+.accent-amber {
+  --accent-primary: 245 158 11;
+  --accent-secondary: 239 68 68;
+}
+
+.accent-indigo {
+  --accent-primary: 99 102 241;
+  --accent-secondary: 236 72 153;
 }
 
 .theme-midnight {

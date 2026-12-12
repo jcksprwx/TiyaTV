@@ -69,6 +69,13 @@ export type SortOption =
 
 export type ViewMode = 'grid' | 'list';
 export type ThemeOption = 'charcoal' | 'midnight' | 'oled' | 'light';
+export type AccentThemeOption =
+  | 'violet'
+  | 'crimson'
+  | 'ocean'
+  | 'emerald'
+  | 'amber'
+  | 'indigo';
 
 export interface UserSettings {
   defaultCountry: string;
@@ -77,6 +84,7 @@ export interface UserSettings {
   autoplayNext: boolean;
   autoplayOnSelect: boolean;
   theme: ThemeOption;
+  accentColor: AccentThemeOption;
   defaultLayout: ViewMode;
   refreshIntervalHours: number;
   theaterMode: boolean;

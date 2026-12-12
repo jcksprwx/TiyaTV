@@ -12,9 +12,9 @@ export default {
           hover: 'rgb(var(--bg-hover) / <alpha-value>)',
         },
         accent: {
-          purple: '#8B5CF6',
-          blue: '#3B82F6',
-          glow: '#A855F7',
+          purple: 'rgb(var(--accent-primary) / <alpha-value>)',
+          blue: 'rgb(var(--accent-secondary) / <alpha-value>)',
+          glow: 'rgb(var(--accent-primary) / <alpha-value>)',
         },
       },
       fontFamily: {
