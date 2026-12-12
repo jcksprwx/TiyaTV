@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   CalendarClock,
@@ -76,15 +76,20 @@ export const AppLayout: React.FC = () => {
       {/* Desktop Persistent Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-white/10 bg-surface-elevated z-30 transition-colors duration-200">
         <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent-purple to-accent-blue shadow-glow">
+          <Link
+            to="/"
+            className="flex items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-purple group"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent-purple to-accent-blue shadow-glow transition-transform group-hover:scale-105">
               <Radio className="h-5 w-5 text-white keep-white" />
             </div>
             <div>
-              <span className="text-lg font-extrabold tracking-tight text-white">Tiya TV</span>
+              <span className="text-lg font-extrabold tracking-tight text-white group-hover:text-accent-purple transition-colors">
+                Tiya TV
+              </span>
               <p className="text-[11px] text-zinc-400">Live IPTV Platform</p>
             </div>
-          </div>
+          </Link>
 
           <button
             type="button"
@@ -154,12 +159,12 @@ export const AppLayout: React.FC = () => {
 
       {/* Mobile / Tablet Top Header */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-surface-elevated/95 backdrop-blur-md px-4 py-3 lg:hidden">
-        <div className="flex items-center gap-2.5">
+        <Link to="/" className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-accent-purple to-accent-blue">
             <Radio className="h-4 w-4 text-white keep-white" />
           </div>
           <span className="text-base font-extrabold text-white">Tiya TV</span>
-        </div>
+        </Link>
 
         <div className="flex items-center gap-1.5">
           {activeChannel && (
