@@ -25,9 +25,19 @@ export const AboutPage: React.FC = () => {
           <p className="text-sm text-zinc-400">
             Static client-side IPTV web player powered by open community playlists
           </p>
-          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-accent-purple/30 bg-accent-purple/10 px-3 py-0.5 text-xs font-semibold text-accent-purple">
-            Website designed by Rituraj
-          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-purple/30 bg-accent-purple/10 px-3 py-0.5 text-xs font-semibold text-accent-purple">
+              Website designed by Rituraj
+            </span>
+            <a
+              href="https://tiya.pages.dev"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-accent-blue/30 bg-accent-blue/10 px-3 py-0.5 text-xs font-semibold text-accent-blue hover:bg-accent-blue/20 transition-colors"
+            >
+              For more apps: tiya.pages.dev <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
         </div>
       </div>
 
