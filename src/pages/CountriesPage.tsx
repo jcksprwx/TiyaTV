@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
+import { CountryFlag } from '@/components/common/CountryFlag';
 import { extractFacets } from '@/hooks/useFilteredChannels';
 import { useAppStore } from '@/state/useAppStore';
-import { getCountryFlag } from '@/utils/countryLanguage';
 
 export const CountriesPage: React.FC = () => {
   const navigate = useNavigate();
@@ -59,7 +59,7 @@ export const CountriesPage: React.FC = () => {
             onClick={() => handleOpenCountry(country.value)}
             className="flex items-center gap-3 rounded-2xl border border-white/5 bg-surface-card p-3.5 text-left hover:border-accent-purple/40 hover:bg-surface-hover transition-all"
           >
-            <span className="text-2xl shrink-0">{getCountryFlag(country.value)}</span>
+            <CountryFlag code={country.value} size="lg" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-white">{country.label}</p>
               <p className="text-xs text-zinc-400">

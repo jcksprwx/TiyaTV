@@ -1,8 +1,8 @@
 import React from 'react';
 import { Heart, Info, Play } from 'lucide-react';
+import { CountryFlag } from '@/components/common/CountryFlag';
 import { LogoImage } from '@/components/common/LogoImage';
 import { Channel } from '@/types';
-import { getCountryFlag } from '@/utils/countryLanguage';
 
 interface ChannelCardProps {
   channel: Channel;
@@ -24,8 +24,6 @@ export const ChannelCard: React.FC<ChannelCardProps> = React.memo(
     onOpenDetails,
     compact = false,
   }) => {
-    const flag = getCountryFlag(channel.country);
-
     if (compact) {
       return (
         <div
@@ -60,8 +58,9 @@ export const ChannelCard: React.FC<ChannelCardProps> = React.memo(
                 </span>
               )}
             </div>
-            <p className="truncate text-xs text-zinc-400 mt-0.5">
-              {flag} {channel.countryName} • {channel.group}
+            <p className="flex items-center gap-1.5 truncate text-xs text-zinc-400 mt-0.5">
+              <CountryFlag code={channel.country} size="sm" />
+              <span className="truncate">{channel.countryName} • {channel.group}</span>
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -170,8 +169,9 @@ export const ChannelCard: React.FC<ChannelCardProps> = React.memo(
             {channel.name}
           </h3>
           <div className="mt-1 flex items-center justify-between gap-2 text-xs text-zinc-400">
-            <span className="truncate">
-              {flag} {channel.countryName}
+            <span className="flex items-center gap-1.5 min-w-0 truncate">
+              <CountryFlag code={channel.country} size="sm" />
+              <span className="truncate">{channel.countryName}</span>
             </span>
             <span className="shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] text-zinc-300">
               {channel.group}
