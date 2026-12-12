@@ -3,11 +3,13 @@ import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { FilterBar } from '@/components/channel/FilterBar';
 import { VirtualChannelGrid } from '@/components/channel/VirtualChannelGrid';
 import { ChannelCard } from '@/components/channel/ChannelCard';
+import { ChannelRow } from '@/components/channel/ChannelRow';
 import { EmptyState, ErrorState, SkeletonGrid } from '@/components/common/States';
 import { extractFacets, useFilteredChannels } from '@/hooks/useFilteredChannels';
 import { LivePlayer } from '@/player/LivePlayer';
 import { useAppStore } from '@/state/useAppStore';
 import { Channel } from '@/types';
+import { getCountryFlag } from '@/utils/countryLanguage';
 
 export const LiveTVPage: React.FC = () => {
   const [showSideList, setShowSideList] = useState(true);
@@ -49,6 +51,20 @@ export const LiveTVPage: React.FC = () => {
     filteredChannels[0] ||
     channels[0] ||
     null;
+
+  const sameCountryChannels = useMemo(() => {
+    if (!activeChannel || activeChannel.country === 'UNKNOWN') return [];
+    const sameCountry = channels.filter(
+      (c) => c.country === activeChannel.country && c.id !== activeChannel.id
+    );
+    // Prioritize channels sharing the same category, then others from the same country
+    sameCountry.sort((a, b) => {
+      const aMatch = a.group === activeChannel.group ? 0 : 1;
+      const bMatch = b.group === activeChannel.group ? 0 : 1;
+      return aMatch - bMatch;
+    });
+    return sameCountry.slice(0, 24);
+  }, [channels, activeChannel]);
 
   const activeIndex = activeChannel
     ? filteredChannels.findIndex((c) => c.id === activeChannel.id)
@@ -165,6 +181,23 @@ export const LiveTVPage: React.FC = () => {
             )}
           </div>
         </section>
+      )}
+
+      {/* Same-Country Related Channels */}
+      {activeChannel && sameCountryChannels.length > 0 && (
+        <div className="pt-2 border-t border-white/10">
+          <ChannelRow
+            title={`More from ${getCountryFlag(activeChannel.country)} ${activeChannel.countryName}`}
+            subtitle={`Channels from ${activeChannel.countryName}`}
+            channels={sameCountryChannels}
+            favoriteSet={favoriteSet}
+            currentChannelId={activeChannel.id}
+            onSelectChannel={handleSelectChannel}
+            onToggleFavorite={toggleFavorite}
+            onOpenDetails={setDetailChannelId}
+            onViewAll={() => setFilters({ country: activeChannel.country })}
+          />
+        </div>
       )}
 
       {/* Channel Explorer */}
